@@ -1,7 +1,11 @@
 #include "window.hpp"
 
-#if defined(OS_LINUX)
+#ifndef OS_LINUX
+  #define OS_LINUX
+#endif
 
+
+#if defined(OS_LINUX)
     #include <hex/api/imhex_api.hpp>
     #include <hex/api/content_registry.hpp>
     #include <hex/api/events/events_gui.hpp>
@@ -27,7 +31,23 @@
     #if defined(IMHEX_HAS_FONTCONFIG)
         #include <fontconfig/fontconfig.h>
     #endif
+#include <iostream>
 
+extern "C"{
+#include <X11/cursorfont.h>
+#include <X11/keysym.h>
+#include <X11/Xatom.h>
+#include <X11/Xlib.h>
+#include <X11/Xproto.h>
+#include <X11/Xutil.h>
+}
+  static   int custom_x_error_handler(Display *display, XErrorEvent *event) {
+    std::ignore = display;
+    std::ignore = event;
+throw 1;
+        // Return 0 to indicate that the error has been handled and prevent the default exit behavior.
+        return 0;
+    }
 namespace hex {
 
     bool isFileInPath(const std::fs::path &filename) {
@@ -133,6 +153,7 @@ namespace hex {
     }
 
     void Window::initNative() {
+    XSetErrorHandler(custom_x_error_handler);
         log::impl::enableColorPrinting();
 
         // Add plugin library folders to dll search path
